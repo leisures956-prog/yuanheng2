@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>元亨康复智能康复评定表 - 肌骨疼痛评估量表</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background: #f9f9f9; color: #333; }
+        .hidden { display: none; }
+        form { max-width: 900px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        fieldset { margin-bottom: 20px; border: 1px solid #ddd; padding: 15px; border-radius: 5px; background: #fafafa; }
+        legend { font-weight: bold; color: #007bff; }
+        label { display: block; margin-top: 10px; font-size: 14px; color: #555; }
+        input, textarea, select { width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; background: #fff; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { background: #007bff; color: white; padding: 10px; text-align: left; font-size: 14px; }
+        td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 14px; background: #ffffff; }
+        tr:nth-child(even) td { background: #f2f2f2; }
+        button { padding: 10px 20px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; margin-top: 10px; transition: background 0.3s; }
+        button:hover { background: #218838; }
+        .body-diagram { position: relative; width: 300px; height: 600px; margin: 20px auto; border: 1px solid #ddd; border-radius: 8px; background: #fff; box-shadow: 0 0 5px rgba(0,0,0,0.1); }
+        .body-diagram img { width: 100%; height: 100%; object-fit: contain; }
+        .body-part { position: absolute; background: rgba(255,0,0,0.1); cursor: pointer; border: 1px dashed #ff0000; transition: background 0.3s; border-radius: 5px; }
+        .body-part:hover { background: rgba(255,0,0,0.3); }
+        .body-part::after { content: attr(data-label); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #333; font-size: 12px; text-align: center; pointer-events: none; }
+        .head { top: 0%; left: 35%; width: 30%; height: 15%; border-radius: 50%; }
+        .torso { top: 15%; left: 20%; width: 60%; height: 40%; }
+        .left-arm { top: 15%; left: 0%; width: 20%; height: 40%; }
+        .right-arm { top: 15%; left: 80%; width: 20%; height: 40%; }
+        .left-leg { top: 55%; left: 20%; width: 30%; height: 45%; }
+        .right-leg { top: 55%; left: 50%; width: 30%; height: 45%; }
+        #front-view, #back-view { text-align: center; }
+        .export-btn { display: block; margin: 20px auto; background: #ffc107; color: #333; }
+        .export-btn:hover { background: #e0a800; }
+        .header-logo { text-align: center; margin-bottom: 20px; background: #007bff; color: white; padding: 10px; border-radius: 5px; }
+        .header-logo h1 { margin: 0; font-size: 24px; }
+        @media (max-width: 768px) { 
+            .body-diagram { width: 200px; height: 400px; }
+            form { padding: 10px; }
+            table { font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <section id="login">
+        <h1>治疗师登录</h1>
+        <form id="login-form">
+            <label>用户名: <input type="text" id="username" value="therapist"></label>
+            <label>密码: <input type="password" id="password" value="password"></label>
+            <button type="submit">登录</button>
+        </form>
+    </section>
+
+    <section id="main" class="hidden">
+        <h1>患者管理</h1>
+        
+        <fieldset id="patient-creation">
+            <legend>创建患者档案</legend>
+            <label>姓名: <input type="text" id="patient-name"></label>
+            <label>年龄: <input type="number" id="patient-age"></label>
+            <label>性别: <select id="patient-gender"><option>男</option><option>女</option><option>其他</option></select></label>
+            <label>职业: <input type="text" id="patient-occupation"></label>
+            <label>联系方式: <input type="text" id="patient-contact"></label>
+            <label>就诊日期: <input type="date" id="patient-visit-date"></label>
+            <label>临床诊断: <textarea id="patient-diagnosis"></textarea></label>
+            <button type="button" onclick="showForms()">保存并继续</button>
+        </fieldset>
+
+        <section id="forms" class="hidden">
+            <div class="header-logo">
+                <h1>元亨康复智能康复评定表</h1>
+            </div>
+            <h2>肌骨疼痛评估量表</h2>
+            <form id="muscle-form">
+                <fieldset>
+                    <legend>患者信息</legend>
+                    <label>运动爱好: <input type="text" id="muscle-hobby"></label>
+                </fieldset>
+                <fieldset>
+                    <legend>主观资料</legend>
+                    <label>主诉（疼痛/NRS）: <textarea id="muscle-chief-complaint"></textarea></label>
+                    <label>现病史: <textarea id="muscle-present-history"></textarea></label>
+                    <label>既往史: <textarea id="muscle-past-history"></textarea></label>
+                    <label>时间轴</label>
+                    <label>手术: <input type="text" id="muscle-surgery"></label>
+                    <label>外伤/骨折: <input type="text" id="muscle-trauma"></label>
+                    <label>瘢痕: <input type="text" id="muscle-scar"></label>
+                    <label>内脏问题: <input type="text" id="muscle-visceral"></label>
+                    <label>睡眠: <input type="text" id="muscle-sleep"></label>
+                    <label>服用药物: <input type="text" id="muscle-med"></label>
+                    <label>糖尿病/高血压/高血脂: <input type="text" id="muscle-diseases"></label>
+                    <label>消化：胃痛/胃胀/便溏/便秘: <input type="text" id="muscle-digest"></label>
+                    <label>血压: <input type="text" id="muscle-bp"></label>
+                    <label>心率: <input type="text" id="muscle-hr"></label>
+                    <label>血氧: <input type="text" id="muscle-oxygen"></label>
+                    <label>疼痛 （复发r/持续c）: <input type="text" id="muscle-pain-type"></label>
+                    <label>发病/疼痛时间: <input type="text" id="muscle-onset"></label>
+                    <label>主要部位/性质: <input type="text" id="muscle-main-site"></label>
+                    <label>伴随部位/性质: <input type="text" id="muscle-accomp-site"></label>
+                    <label>加重因素: <textarea id="muscle-aggravate"></textarea></label>
+                    <label>缓解因素: <textarea id="muscle-relieve"></textarea></label>
+                    <label>（如；天气冷或热/晨暮时间/坐站走卧/动作姿势/情绪）</label>
+                    <label>日常功能活动: <textarea id="muscle-daily-act"></textarea></label>
+                </fieldset>
+                <fieldset>
+                    <legend>人体图（标注疼痛部位）</legend>
+                    <div>正面视图</div>
+                    <div id="front-view" class="body-diagram">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Human_skeleton_front_no_labels.svg/1024px-Human_skeleton_front_no_labels.svg.png" alt="人体正面图">
+                        <div class="body-part head" data-part="head-front" data-label="头部"></div>
+                        <div class="body-part torso" data-part="torso-front" data-label="躯干"></div>
+                        <div class="body-part left-arm" data-part="left-arm-front" data-label="左臂"></div>
+                        <div class="body-part right-arm" data-part="right-arm-front" data-label="右臂"></div>
+                        <div class="body-part left-leg" data-part="left-leg-front" data-label="左腿"></div>
+                        <div class="body-part right-leg" data-part="right-leg-front" data-label="右腿"></div>
+                    </div>
+                    <div>背面视图</div>
+                    <div id="back-view" class="body-diagram">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Human_skeleton_back_no_labels.svg/1024px-Human_skeleton_back_no_labels.svg.png" alt="人体背面图">
+                        <div class="body-part head" data-part="head-back" data-label="头部"></div>
+                        <div class="body-part torso" data-part="torso-back" data-label="躯干"></div>
+                        <div class="body-part left-arm" data-part="left-arm-back" data-label="左臂"></div>
+                        <div class="body-part right-arm" data-part="right-arm-back" data-label="右臂"></div>
+                        <div class="body-part left-leg" data-part="left-leg-back" data-label="左腿"></div>
+                        <div class="body-part right-leg" data-part="right-leg-back" data-label="右腿"></div>
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <legend>客观资料</legend>
+                    <label>影像学资料: <textarea id="muscle-imaging"></textarea></label>
+                    <label>检查: <textarea id="muscle-exam"></textarea></label>
+                    <label>检验: <textarea id="muscle-inspect"></textarea></label>
+                    <label>（检查：影像学、超声、肌电图、骨密度、诱发电位、心电图）</label>
+                    <label>（检验： 血常规、肝肾功能、胆功能、心肌损伤标记物、心肌酶普）</label>
+                </fieldset>
+                <fieldset>
+                    <legend>关节活动（灵活性问题：1，稳定性问题：2；L左侧，R右侧）</legend>
+                    <table>
+                        <tr><th>动作</th><th>评估结果</th><th>VAS</th><th>分解检查</th><th>评估结果</th></tr>
+                        <tr><td>颈椎屈曲</td><td><input type="text" id="muscle-cerv-flex-res"></td><td><input type="text" id="muscle-cerv-flex-vas"></td><td>仰卧位颈椎屈曲AP</td><td><input type="text" id="muscle-cerv-flex-ap"></td></tr>
+                        <tr><td></td><td></td><td></td><td>OA测试</td><td><input type="text" id="muscle-oa-test"></td></tr>
+                        <tr><td>颈椎伸展</td><td><input type="text" id="muscle-cerv-ext-res"></td><td><input type="text" id="muscle-cerv-ext-vas"></td><td>仰卧位颈椎伸展AP</td><td><input type="text" id="muscle-cerv-ext-ap"></td></tr>
+                        <tr><td>颈椎旋转</td><td><input type="text" id="muscle-cerv-rot-res"></td><td><input type="text" id="muscle-cerv-rot-vas"></td><td>仰卧位旋转AP</td><td><input type="text" id="muscle-cerv-rot-ap"></td></tr>
+                        <tr><td></td><td></td><td></td><td>C1~C2测试</td><td><input type="text" id="muscle-c1c2-test"></td></tr>
+                        <tr><td>上肢模式1</td><td><input type="text" id="muscle-ul-pat1-res"></td><td><input type="text" id="muscle-ul-pat1-vas"></td><td>腰椎锁定测试50°AP</td><td><input type="text" id="muscle-lum-lock1"></td></tr>
+                        <tr><td></td><td></td><td></td><td>俯卧位完成上肢模式1AP</td><td><input type="text" id="muscle-pr-ul-pat1"></td></tr>
+                        <tr><td></td><td></td><td></td><td>俯卧位肩关节内旋60°AP</td><td><input type="text" id="muscle-pr-sh-int60"></td></tr>
+                        <tr><td></td><td></td><td></td><td>俯卧位肩关节后伸50°AP</td><td><input type="text" id="muscle-pr-sh-ext50"></td></tr>
+                        <tr><td></td><td></td><td></td><td>俯卧位肘关节屈曲AP</td><td><input type="text" id="muscle-pr-elb-flex"></td></tr>
+                        <tr><td>上肢模式2</td><td><input type="text" id="muscle-ul-pat2-res"></td><td><input type="text" id="muscle-ul-pat2-vas"></td><td>腰椎锁定测试50°AP</td><td><input type="text" id="muscle-lum-lock2"></td></tr>
+                        <tr><td></td><td></td><td></td><td>俯卧位完成上肢模式2AP</td><td><input type="text" id="muscle-pr-ul-pat2"></td></tr>
+                        <tr><td></td><td></td><td></td><td>俯卧位肩关节外旋90°AP</td><td><input type="text" id="muscle-pr-sh-ext90"></td></tr>
+                        <tr><td></td><td></td><td></td><td>俯卧位肩前屈170°AP</td><td><input type="text" id="muscle-pr-sh-flex170"></td></tr>
+                        <tr><td>多部位伸展</td><td><input type="text" id="muscle-multi-ext-res"></td><td><input type="text" id="muscle-multi-ext-vas"></td><td>俯卧位，肘伸直伸展脊柱A</td><td><input type="text" id="muscle-pr-spine-ext"></td></tr>
+                        <tr><td></td><td></td><td></td><td>腰椎锁定测试50°AP</td><td><input type="text" id="muscle-lum-lock-ext"></td></tr>
+                        <tr><td></td><td></td><td></td><td>俯卧肘支撑测试30°AP</td><td><input type="text" id="muscle-pr-elb-sup30"></td></tr>
+                        <tr><td></td><td></td><td></td><td>上肢伸展分解测试AP</td><td><input type="text" id="muscle-ul-ext-break"></td></tr>
+                        <tr><td></td><td></td><td></td><td>FABER测试A</td><td><input type="text" id="muscle-faber-a"></td></tr>
+                        <tr><td></td><td></td><td></td><td>稳定FABER测试A</td><td><input type="text" id="muscle-stab-faber"></td></tr>
+                        <tr><td></td><td></td><td></td><td>托马斯测试A</td><td><input type="text" id="muscle-thomas-a"></td></tr>
+                        <tr><td></td><td></td><td></td><td>俯卧伸髋测试AP</td><td><input type="text" id="muscle-pr-hip-ext"></td></tr>
+                        <tr><td>多部位屈曲</td><td><input type="text" id="muscle-multi-flex-res"></td><td><input type="text" id="muscle-multi-flex-vas"></td><td>长坐位多部位屈曲A</td><td><input type="text" id="muscle-long-sit-flex"></td></tr>
+                        <tr><td></td><td></td><td></td><td>仰卧位直腿抬高AP</td><td><input type="text" id="muscle-sup-slr"></td></tr>
+                        <tr><td></td><td></td><td></td><td>核心稳定直腿抬高A</td><td><input type="text" id="muscle-core-slr"></td></tr>
+                        <tr><td></td><td></td><td></td><td>仰卧，骨盆紧贴床面，屈膝抱腿屈髋A</td><td><input type="text" id="muscle-sup-pelvis-hug"></td></tr>
+                        <tr><td></td><td></td><td></td><td>屈膝屈髋俯卧观察脊柱屈曲P</td><td><input type="text" id="muscle-pr-knee-hip-spine"></td></tr>
+                        <tr><td>多部位旋转</td><td><input type="text" id="muscle-multi-rot-res"></td><td><input type="text" id="muscle-multi-rot-vas"></td><td>坐位下进行旋转A</td><td><input type="text" id="muscle-sit-rot"></td></tr>
+                        <tr><td></td><td></td><td></td><td>腰椎锁定测试50°AP</td><td><input type="text" id="muscle-lum-lock-rot"></td></tr>
+                        <tr><td></td><td></td><td></td><td>俯卧肘支撑测试30°AP</td><td><input type="text" id="muscle-pr-elb-sup-rot"></td></tr>
+                        <tr><td></td><td></td><td></td><td>俯卧髋外旋测试40°A</td><td><input type="text" id="muscle-pr-hip-ext-rot40"></td></tr>
+                        <tr><td></td><td></td><td></td><td>稳定俯卧髋外旋测试AP</td><td><input type="text" id="muscle-stab-pr-hip-ext-rot"></td></tr>
+                        <tr><td></td><td></td><td></td><td>坐位外旋踝关节20/40°A 仰卧屈膝外旋踝关节P</td><td><input type="text" id="muscle-sit-ank-ext2040"></td></tr>
+                        <tr><td></td><td></td><td></td><td>俯卧位内旋测试30°A</td><td><input type="text" id="muscle-pr-int-rot30"></td></tr>
+                        <tr><td></td><td></td><td></td><td>稳定性俯卧位内旋测试AP</td><td><input type="text" id="muscle-stab-pr-int-rot"></td></tr>
+                        <tr><td></td><td></td><td></td><td>坐位外旋踝关节20°A 仰卧屈膝外旋踝关节P</td><td><input type="text" id="muscle-sit-ank-ext20"></td></tr>
+                        <tr><td>单腿站立</td><td><input type="text" id="muscle-single-stand-res"></td><td><input type="text" id="muscle-single-stand-vas"></td><td>CTSIB测试（睁闭眼）</td><td><input type="text" id="muscle-ctsib"></td></tr>
+                        <tr><td></td><td></td><td></td><td>颈椎屈曲、旋转、侧屈重复3次 CTSIB测试（睁闭眼）</td><td><input type="text" id="muscle-cerv-ctsib"></td></tr>
+                        <tr><td>单膝跪位测试A</td><td><input type="text" id="muscle-single-knee-res"></td><td><input type="text" id="muscle-single-knee-vas"></td><td></td><td></td></tr>
+                        <tr><td>四点支撑伸展斜角上下肢A</td><td><input type="text" id="muscle-four-sup-res"></td><td><input type="text" id="muscle-four-sup-vas"></td><td></td><td></td></tr>
+                        <tr><td>屈肘90°靠墙A 前后脚站立顶墙，，后脚背屈 前脚抬起，后脚提踵跖屈</td><td><input type="text" id="muscle-elb-wall-res"></td><td><input type="text" id="muscle-elb-wall-vas"></td><td></td><td></td></tr>
+                        <tr><td>俯卧位踝背屈、跖屈测试P</td><td><input type="text" id="muscle-pr-ank-dpf-res"></td><td><input type="text" id="muscle-pr-ank-dpf-vas"></td><td></td><td></td></tr>
+                        <tr><td>坐位踝内外翻A</td><td><input type="text" id="muscle-sit-ank-inv-res"></td><td><input type="text" id="muscle-sit-ank-inv-vas"></td><td></td><td></td></tr>
+                        <tr><td>仰卧被动踝内外翻P</td><td><input type="text" id="muscle-sup-ank-inv-res"></td><td><input type="text" id="muscle-sup-ank-inv-vas"></td><td></td><td></td></tr>
+                        <tr><td>垂臂深蹲</td><td><input type="text" id="muscle-arm-squat-res"></td><td><input type="text" id="muscle-arm-squat-vas"></td><td>屈肘90°靠墙A 前后脚站立顶墙，后侧屈膝40°</td><td><input type="text" id="muscle-elb-wall-squat"></td></tr>
+                        <tr><td></td><td></td><td></td><td>俯卧位踝背屈检查30°P</td><td><input type="text" id="muscle-pr-ank-df30"></td></tr>
+                        <tr><td></td><td></td><td></td><td>坐位，内外翻踝关节A</td><td><input type="text" id="muscle-sit-ank-inv-check"></td></tr>
+                        <tr><td></td><td></td><td></td><td>仰卧位内外翻检查P</td><td><input type="text" id="muscle-sup-ank-inv-check"></td></tr>
+                        <tr><td></td><td></td><td></td><td>仰卧，骨盆紧贴床面，屈膝抱膝屈髋120°A</td><td><input type="text" id="muscle-sup-hug-knee120"></td></tr>
+                        <tr><td></td><td></td><td></td><td>仰卧，骨盆紧贴床面，屈膝抱腿屈髋120°A</td><td><input type="text" id="muscle-sup-hug-leg120"></td></tr>
+                        <tr><td></td><td></td><td></td><td>坐位屈髋，大腿位于床面，坐内外旋（内30°外40°）AP</td><td><input type="text" id="muscle-sit-hip-rot3040"></td></tr>
+                    </table>
+                </fieldset>
+                <fieldset>
+                    <legend>灵活性评估</legend>
+                    <table>
+                        <tr><th>ROM</th><th>肩</th><th>肘</th><th>髋</th><th>膝</th><th>踝</th></tr>
+                        <tr><td>左侧 A</td><td><input type="text" id="muscle-rom-left-a-shoulder"></td><td><input type="text" id="muscle-rom-left-a-elbow"></td><td><input type="text" id="muscle-rom-left-a-hip"></td><td><input type="text" id="muscle-rom-left-a-knee"></td><td><input type="text" id="muscle-rom-left-a-ankle"></td></tr>
+                        <tr><td>左侧 P</td><td><input type="text" id="muscle-rom-left-p-shoulder"></td><td><input type="text" id="muscle-rom-left-p-elbow"></td><td><input type="text" id="muscle-rom-left-p-hip"></td><td><input type="text" id="muscle-rom-left-p-knee"></td><td><input type="text" id="muscle-rom-left-p-ankle"></td></tr>
+                        <tr><td>右侧 A</td><td><input type="text" id="muscle-rom-right-a-shoulder"></td><td><input type="text" id="muscle-rom-right-a-elbow"></td><td><input type="text" id="muscle-rom-right-a-hip"></td><td><input type="text" id="muscle-rom-right-a-knee"></td><td><input type="text" id="muscle-rom-right-a-ankle"></td></tr>
+                        <tr><td>右侧 P</td><td><input type="text" id="muscle-rom-right-p-shoulder"></td><td><input type="text" id="muscle-rom-right-p-elbow"></td><td><input type="text" id="muscle-rom-right-p-hip"></td><td><input type="text" id="muscle-rom-right-p-knee"></td><td><input type="text" id="muscle-rom-right-p-ankle"></td></tr>
+                        <tr><td>差异</td><td><input type="text" id="muscle-rom-diff-shoulder"></td><td><input type="text" id="muscle-rom-diff-elbow"></td><td><input type="text" id="muscle-rom-diff-hip"></td><td><input type="text" id="muscle-rom-diff-knee"></td><td><input type="text" id="muscle-rom-diff-ankle"></td></tr>
+                    </table>
+                    <label>VAS: <input type="text" id="muscle-vas"></label>
+                </fieldset>
+                <fieldset>
+                    <legend>肌肉柔韧性</legend>
+                    <textarea id="muscle-flex-assess"></textarea>
+                </fieldset>
+                <fieldset>
+                    <legend>徒手肌力评估</legend>
+                    <textarea id="muscle-manual-strength"></textarea>
+                </fieldset>
+                <fieldset>
+                    <legend>步态分析</legend>
+                    <textarea id="muscle-gait-analysis"></textarea>
+                </fieldset>
+                <fieldset>
+                    <legend>足底压力测试</legend>
+                    <textarea id="muscle-plantar-press"></textarea>
+                </fieldset>
+                <fieldset>
+                    <legend>体态检测</legend>
+                    <textarea id="muscle-posture"></textarea>
+                </fieldset>
+                <fieldset>
+                    <legend>康复周期与计划</legend>
+                    <label>1、目前首要解决的功能障碍: <textarea id="muscle-impair-1"></textarea></label>
+                    <label>2、功能训练项目: <textarea id="muscle-train-2"></textarea></label>
+                    <label>3、手法治疗项目: <textarea id="muscle-manual-3"></textarea></label>
+                    <label>4、物理因子治疗项目: <textarea id="muscle-phys-4"></textarea></label>
+                    <label>5、其他康复治疗项目: <textarea id="muscle-other-5"></textarea></label>
+                    <label>6、康复周期时间、频率: <textarea id="muscle-cycle-6"></textarea></label>
+                    <label>第一阶段 周- 周， 天/周， 次/天: <input type="text" id="muscle-stage-1"></label>
+                    <label>7、训练计划</label>
+                    <table>
+                        <tr><th>时间</th><th>周一</th><th>周二</th><th>周三</th><th>周四</th><th>周五</th><th>周六</th><th>周日</th></tr>
+                        <tr><td>上午</td><td><input type="text" id="muscle-plan-mon-am"></td><td><input type="text" id="muscle-plan-tue-am"></td><td><input type="text" id="muscle-plan-wed-am"></td><td><input type="text" id="muscle-plan-thu-am"></td><td><input type="text" id="muscle-plan-fri-am"></td><td><input type="text" id="muscle-plan-sat-am"></td><td><input type="text" id="muscle-plan-sun-am"></td></tr>
+                        <tr><td>下午</td><td><input type="text" id="muscle-plan-mon-pm"></td><td><input type="text" id="muscle-plan-tue-pm"></td><td><input type="text" id="muscle-plan-wed-pm"></td><td><input type="text" id="muscle-plan-thu-pm"></td><td><input type="text" id="muscle-plan-fri-pm"></td><td><input type="text" id="muscle-plan-sat-pm"></td><td><input type="text" id="muscle-plan-sun-pm"></td></tr>
+                    </table>
+                </fieldset>
+            </form>
+            <button class="export-btn" onclick="exportData()">导出数据</button>
+        </section>
+    </section>
+
+    <script>
+        const painData = {};
+        
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (document.getElementById('username').value === 'therapist' && document.getElementById('password').value === 'password') {
+                document.getElementById('login').classList.add('hidden');
+                document.getElementById('main').classList.remove('hidden');
+            } else {
+                alert('无效凭证');
+            }
+        });
+
+        function showForms() {
+            document.getElementById('patient-creation').classList.add('hidden');
+            document.getElementById('forms').classList.remove('hidden');
+        }
+
+        document.querySelectorAll('.body-part').forEach(part => {
+            part.addEventListener('click', () => {
+                const partName = part.dataset.part;
+                const level = prompt('疼痛等级 (NRS):');
+                const note = prompt('备注:');
+                painData[partName] = { level, note };
+                console.log(painData);
+            });
+        });
+
+        function exportData() {
+            const data = {
+                patient: {
+                    name: document.getElementById('patient-name').value,
+                    age: document.getElementById('patient-age').value,
+                    gender: document.getElementById('patient-gender').value,
+                    occupation: document.getElementById('patient-occupation').value,
+                    contact: document.getElementById('patient-contact').value,
+                    visitDate: document.getElementById('patient-visit-date').value,
+                    diagnosis: document.getElementById('patient-diagnosis').value
+                },
+                muscle: {},
+                pain: painData
+            };
+
+            const muscleInputs = document.querySelectorAll('#muscle-form input, #muscle-form textarea');
+            muscleInputs.forEach(input => {
+                if (input.id) data.muscle[input.id] = input.value;
+            });
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'muscle_patient_data.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
